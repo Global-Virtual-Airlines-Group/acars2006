@@ -471,8 +471,11 @@ public class FilePIREPCommand extends PositionCacheCommand {
 			ctx.commitTX();
 			
 			// Send for summarization
-			if (smsg != null)
+			if ((smsg != null) && (afr.hasAttribute(Attribute.CHECKRIDE) || p.isInRole("PIREP"))) {
+				afr.addStatusUpdate(0, HistoryType.LIFECYCLE, "Requested AI Summarization");
 				SUMMARY_INPUT.add(new MessageEnvelope(smsg, ac.getID()));
+			}
+				
 			
 			// Clear flight info
 			ac.setFlightInfo(null);

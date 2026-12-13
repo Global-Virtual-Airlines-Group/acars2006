@@ -24,7 +24,7 @@ import org.gvagroup.pool.ConnectionPool;
 /**
  * An ACARS Server worker to generate AI flight summaries.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 12.5
  */
 
@@ -62,7 +62,7 @@ public class FlightSummarizer extends Worker {
 				sdao.setPrompt(_p);
 				sdao.addCheckRide(_cr);
 				FlightAnalysis fa = sdao.execute();
-				_pkg.getFlightReport().addStatusUpdate(0, HistoryType.SYSTEM, "Generated AI Flight Summary");
+				_pkg.getFlightReport().addStatusUpdate(0, HistoryType.SYSTEM, String.format("Generated AI Flight Summary - %dms", Long.valueOf(fa.getGenerationTime())));
 				log.info("Summary for {} Flight Report {} generated in {}ms", _pkg.getPilot().getAirlineCode(), Integer.valueOf(_pkg.getID()), Long.valueOf(fa.getGenerationTime()));
 				
 				// Write to database
@@ -104,7 +104,7 @@ public class FlightSummarizer extends Worker {
 			while (!Thread.currentThread().isInterrupted()) {
 				_status.setMessage("Idle");
 				try {
-					MessageEnvelope env = MSG_OUTPUT.poll(30, TimeUnit.SECONDS);
+					MessageEnvelope env = SUMMARY_INPUT.poll(30, TimeUnit.SECONDS);
 					if (env != null) {
 						SummaryMessage msg = (SummaryMessage) env.getMessage();
 						CheckRide cr = msg.getCheckRide();
