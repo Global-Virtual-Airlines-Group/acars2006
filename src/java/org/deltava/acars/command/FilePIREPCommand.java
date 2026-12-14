@@ -7,6 +7,8 @@ import java.sql.Connection;
 
 import org.apache.logging.log4j.*;
 
+import static org.deltava.acars.workers.Worker.SUMMARY_INPUT;
+
 import org.deltava.beans.*;
 import org.deltava.beans.acars.*;
 import org.deltava.beans.econ.*;
@@ -34,7 +36,7 @@ import org.gvagroup.common.*;
 /**
  * An ACARS Server command to file a Flight Report.
  * @author Luke
- * @version 12.5
+ * @version 13.0
  * @since 1.0
  */
 
@@ -278,11 +280,12 @@ public class FilePIREPCommand extends PositionCacheCommand {
 			}
 			
 			// Calculate the flight score
+			SummaryMessage smsg = null;
 			FlightInfo inf = fsh.getACARSInfo(); boolean autoApprove = false;
 			if (usrAirline.getAutoApprove() && !afr.hasAttribute(Attribute.ACADEMY) && !afr.hasAttribute(Attribute.CHECKRIDE) && fsh.hasPositionData()) {
 				ctx.setMessage(String.format("Calculating Flight Score for %s", afr.getFlightCode()));
 				AircraftPolicyOptions opts = fsh.getAircraft().getOptions(usrLoc.getAirlineCode());	
-				ScorePackage pkg = new ScorePackage(fsh.getAircraft(), afr, inf.getRunwayD(), inf.getRunwayA(), opts);	
+				ScorePackage pkg = new ScorePackage(fsh.getAircraft(), afr, p, inf.getRunwayD(), inf.getRunwayA(), opts);	
 				pkg.setGates(inf.getGateD(), inf.getGateA());
 				fsh.getPositionData().stream().filter(ACARSRouteEntry.class::isInstance).map(ACARSRouteEntry.class::cast).forEach(pkg::add);
 							
@@ -296,6 +299,8 @@ public class FilePIREPCommand extends PositionCacheCommand {
 					afr.setComments("Automatically approved by ACARS");
 					autoApprove = true;
 				}
+				
+				smsg = new SummaryMessage(pkg);
 			}
 			
 			// Start the transaction
@@ -347,6 +352,8 @@ public class FilePIREPCommand extends PositionCacheCommand {
 					cr.setStatus(TestStatus.SUBMITTED);
 					if (cr.getAcademy() && !afr.hasAttribute(Attribute.ACADEMY))
 						afr.setAttribute(Attribute.ACADEMY, true);
+					if (smsg != null)
+						smsg.setCheckRide(cr);
 
 					// Update the checkride
 					SetExam wdao = new SetExam(con);
@@ -462,6 +469,13 @@ public class FilePIREPCommand extends PositionCacheCommand {
 			
 			// Commit the transaction
 			ctx.commitTX();
+			
+			// Send for summarization
+			if ((smsg != null) && (afr.hasAttribute(Attribute.CHECKRIDE) || p.isInRole("PIREP"))) {
+				afr.addStatusUpdate(0, HistoryType.LIFECYCLE, "Requested AI Summarization");
+				SUMMARY_INPUT.add(new MessageEnvelope(smsg, ac.getID()));
+			}
+				
 			
 			// Clear flight info
 			ac.setFlightInfo(null);
