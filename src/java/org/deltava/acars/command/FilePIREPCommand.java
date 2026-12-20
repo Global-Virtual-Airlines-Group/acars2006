@@ -487,6 +487,7 @@ public class FilePIREPCommand extends PositionCacheCommand {
 			ackMsg.setEntry("flightID", Integer.toHexString(afr.getDatabaseID(DatabaseID.ACARS)));
 			ackMsg.setEntry("domain", usrLoc.getDomain());
 			ackMsg.setEntry("autoApprove", String.valueOf(autoApprove));
+			ackMsg.setEntry("aiSummary", String.valueOf(doSummary));
 			ctx.push(ackMsg, ac.getID(), true);
 			
 			// Notify the other webappps
