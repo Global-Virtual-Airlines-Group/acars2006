@@ -303,6 +303,11 @@ public class FilePIREPCommand extends PositionCacheCommand {
 				smsg = new SummaryMessage(pkg);
 			}
 			
+			// Decide whether to summarize
+			boolean doSummary = ((smsg != null) && (afr.hasAttribute(Attribute.CHECKRIDE) || p.isInRole("PIREP")));
+			if (doSummary)
+				afr.addStatusUpdate(0, HistoryType.LIFECYCLE, "Requested AI Summarization");
+			
 			// Start the transaction
 			ctx.startTX();
 
@@ -470,12 +475,9 @@ public class FilePIREPCommand extends PositionCacheCommand {
 			// Commit the transaction
 			ctx.commitTX();
 			
-			// Send for summarization
-			if ((smsg != null) && (afr.hasAttribute(Attribute.CHECKRIDE) || p.isInRole("PIREP"))) {
-				afr.addStatusUpdate(0, HistoryType.LIFECYCLE, "Requested AI Summarization");
+			// Send for summarization if requested
+			if (doSummary)
 				SUMMARY_INPUT.add(new MessageEnvelope(smsg, ac.getID()));
-			}
-				
 			
 			// Clear flight info
 			ac.setFlightInfo(null);
