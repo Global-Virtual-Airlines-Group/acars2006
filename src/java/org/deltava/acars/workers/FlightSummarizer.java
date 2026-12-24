@@ -53,7 +53,12 @@ public class FlightSummarizer extends Worker {
 		
 		@Override
 		public void run() {
-			String k = SystemData.get(String.format("security.key.claude.%s", _pkg.getPilot().getAirlineCode().toLowerCase()));
+			
+			// Get Claude API key
+			String airlineCode = _pkg.getPilot().getAirlineCode();
+			String k = SystemData.get(String.format("security.key.claude.%s", airlineCode.toLowerCase()));
+			log.info("Generating AI summary for {} Flight {}", airlineCode, Integer.valueOf(_pkg.getID()));
+			
 			try {
 				GetAIAnalysis sdao = new GetAIAnalysis(_pkg);
 				sdao.setConnectTimeout(3500);
@@ -62,16 +67,19 @@ public class FlightSummarizer extends Worker {
 				sdao.setPrompt(_p);
 				sdao.addCheckRide(_cr);
 				FlightAnalysis fa = sdao.execute();
-				_pkg.getFlightReport().addStatusUpdate(0, HistoryType.SYSTEM, String.format("Generated AI Flight Summary - %dms", Long.valueOf(fa.getGenerationTime())));
-				log.info("Summary for {} Flight Report {} generated in {}ms", _pkg.getPilot().getAirlineCode(), Integer.valueOf(_pkg.getID()), Long.valueOf(fa.getGenerationTime()));
+				
+				// Update Flight Report
+				FDRFlightReport ffr = _pkg.getFlightReport();
+				ffr.addStatusUpdate(0, HistoryType.SYSTEM, String.format("Generated AI Flight Summary - %dms", Long.valueOf(fa.getGenerationTime())));
+				log.info("Summary for {} Flight Report {} generated in {}ms", airlineCode, Integer.valueOf(_pkg.getID()), Long.valueOf(fa.getGenerationTime()));
 				
 				// Write to database
 				try (Connection c = _jdbcPool.getConnection()) {
 					c.setAutoCommit(false);
 					SetFlightReport frwdao = new SetFlightReport(c);
 					SetSummaryQueue qwdao = new SetSummaryQueue(c);
-					frwdao.writeAnalysis(fa, _pkg.getPilot().getAirlineCode());
-					frwdao.writeHistory(_pkg.getFlightReport().getStatusUpdates(), _pkg.getPilot().getAirlineCode());
+					frwdao.writeAnalysis(fa, airlineCode);
+					frwdao.writeHistory(ffr.getStatusUpdates(), airlineCode);
 					qwdao.clear(_id);
 					c.commit();
 				}
@@ -108,6 +116,7 @@ public class FlightSummarizer extends Worker {
 					if (env != null) {
 						SummaryMessage msg = (SummaryMessage) env.getMessage();
 						CheckRide cr = msg.getCheckRide();
+						log.info("Received AI summary request for Flight {}", Integer.valueOf(msg.getPackage().getID()));
 						
 						// Get the prompt
 						Prompt p = null;
