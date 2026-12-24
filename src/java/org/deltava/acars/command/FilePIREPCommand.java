@@ -36,7 +36,7 @@ import org.gvagroup.common.*;
 /**
  * An ACARS Server command to file a Flight Report.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 1.0
  */
 
@@ -71,6 +71,13 @@ public class FilePIREPCommand extends PositionCacheCommand {
 		InfoMessage info = ac.getFlightInfo();
 		UserData usrLoc = ac.getUserData();
 		AirlineInformation usrAirline = SystemData.getApp(usrLoc.getAirlineCode());
+		
+		// Check for Unknown simulator (caused by ACARS b196)
+		// TODO: Remove when we deprecate 196
+		if ((afr.getSimulator() == Simulator.UNKNOWN) && (ac.getClientBuild() == 196)) {
+			afr.addStatusUpdate(0, HistoryType.UPDATE, "Simulator not detected by ACARS Build 196, assuming MSFS 2020");
+			afr.setSimulator(Simulator.FS2020);
+		}
 
 		// Adjust the times
 		afr.setStartTime(afr.getStartTime().plusMillis(ac.getTimeOffset()));
