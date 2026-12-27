@@ -4,6 +4,7 @@ package org.deltava.acars.workers;
 import java.sql.Connection;
 import java.util.concurrent.*;
 
+import org.apache.logging.log4j.Level;
 import org.deltava.acars.beans.MessageEnvelope;
 import org.deltava.acars.message.SummaryMessage;
 
@@ -61,16 +62,18 @@ public class FlightSummarizer extends Worker {
 			
 			try {
 				GetAIAnalysis sdao = new GetAIAnalysis(_pkg);
-				sdao.setConnectTimeout(3500);
-				sdao.setReadTimeout(45000);
+				sdao.setConnectTimeout(5500);
+				sdao.setReadTimeout(47000);
 				sdao.setKey(k);
 				sdao.setPrompt(_p);
 				sdao.addCheckRide(_cr);
+				log.info("Calling Claude");
 				FlightAnalysis fa = sdao.execute();
+				log.log(fa.isError() ? Level.ERROR : Level.INFO, "Claude returned {} in {}ms", fa, Long.valueOf(fa.getGenerationTime()));
 				
 				// Update Flight Report
 				FDRFlightReport ffr = _pkg.getFlightReport();
-				ffr.addStatusUpdate(0, HistoryType.SYSTEM, String.format("Generated AI Flight Summary - %dms", Long.valueOf(fa.getGenerationTime())));
+				ffr.addStatusUpdate(0, HistoryType.SYSTEM, String.format("Generated AI Flight Summary (%dms)", Long.valueOf(fa.getGenerationTime())));
 				log.info("Summary for {} Flight Report {} generated in {}ms", airlineCode, Integer.valueOf(_pkg.getID()), Long.valueOf(fa.getGenerationTime()));
 				
 				// Write to database
@@ -116,7 +119,7 @@ public class FlightSummarizer extends Worker {
 					if (env != null) {
 						SummaryMessage msg = (SummaryMessage) env.getMessage();
 						CheckRide cr = msg.getCheckRide();
-						log.info("Received AI summary request for Flight {}", Integer.valueOf(msg.getPackage().getID()));
+						log.debug("Received AI summary request for Flight {}", Integer.valueOf(msg.getPackage().getID()));
 						
 						// Get the prompt
 						Prompt p = null;
