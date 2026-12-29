@@ -8,7 +8,7 @@ import org.apache.logging.log4j.Level;
 import org.deltava.acars.beans.MessageEnvelope;
 import org.deltava.acars.message.SummaryMessage;
 
-import org.deltava.acars.pool.VirtualNamedThreadFactory;
+import org.deltava.acars.pool.NamedThreadFactory;
 
 import org.deltava.beans.flight.*;
 import org.deltava.beans.system.Prompt;
@@ -111,7 +111,7 @@ public class FlightSummarizer extends Worker {
 	public void run() {
 		log.info("Started");
 		_status.setStatus(WorkerState.RUNNING);
-		try (ExecutorService pool = Executors.newThreadPerTaskExecutor(new VirtualNamedThreadFactory())) {
+		try (ExecutorService pool = Executors.newThreadPerTaskExecutor(new NamedThreadFactory(false))) {
 			while (!Thread.currentThread().isInterrupted()) {
 				_status.setMessage("Idle");
 				try {
