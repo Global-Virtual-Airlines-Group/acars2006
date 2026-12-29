@@ -7,7 +7,7 @@ import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 import org.deltava.acars.online.*;
-import org.deltava.acars.pool.VirtualNamedThreadFactory;
+import org.deltava.acars.pool.NamedThreadFactory;
 
 import org.deltava.beans.servinfo.NetworkInfo;
 
@@ -25,7 +25,7 @@ import com.newrelic.api.agent.NewRelic;
 /**
  * An ACARS worker thread to load online network status.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 9.0
  */
 
@@ -76,7 +76,7 @@ public class OnlineStatusLoader extends Worker implements Thread.UncaughtExcepti
 		log.info("Started");
 		_status.setStatus(WorkerState.RUNNING);
 
-		try (ExecutorService pool = Executors.newThreadPerTaskExecutor(new VirtualNamedThreadFactory())) {
+		try (ExecutorService pool = Executors.newThreadPerTaskExecutor(new NamedThreadFactory(true))) {
 			while (!Thread.currentThread().isInterrupted()) {
 				_status.setMessage("Downloading network data");
 				_status.execute();
