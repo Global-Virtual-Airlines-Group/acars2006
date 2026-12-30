@@ -1,4 +1,4 @@
-// Copyright 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2014, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2024 Global Virtual Airlines Group. All Rights Reserved.
+// Copyright 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2014, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2024, 2026 Global Virtual Airlines Group. All Rights Reserved.
 package org.deltava.acars.xml.v1.parse;
 
 import java.time.Instant;
@@ -19,7 +19,7 @@ import org.deltava.util.system.SystemData;
 /**
  * A Parser for Flight Information elements.
  * @author Luke
- * @version 11.4
+ * @version 13.1
  * @since 1.0
  */
 
@@ -99,10 +99,12 @@ class FlightInfoParser extends XMLElementParser<InfoMessage> {
 		else if (msg.getSimulator() == Simulator.FS2002)
 			msg.setSimulatorVersion(8, 0);
 
-		// Read operating system info
-		int osCode = StringUtils.parse(getChildText(e, "platform", "0"), OperatingSystem.UNKNOWN.ordinal());
-		msg.setPlatform(OperatingSystem.values()[osCode]);
+		// Read simulator / ACARS client operating system info
+		int simOS = StringUtils.parse(getChildText(e, "platform", "0"), OperatingSystem.UNKNOWN.ordinal());
+		int clientOS = StringUtils.parse(getChildText(e, "acarsPlatform", "0"), OperatingSystem.WINDOWS.ordinal());
+		msg.setSimPlatform(OperatingSystem.values()[simOS]);
 		msg.setIsSim64Bit(Boolean.parseBoolean(getChildText(e, "is64Bit", "false")) || (msg.getSimulator() == Simulator.P3Dv4));
+		msg.setClientPlatform(OperatingSystem.values()[clientOS]);
 		msg.setIsACARS64Bit(Boolean.parseBoolean(getChildText(e, "isACARS64Bit", "false")));
 		
 		// Read pax (122+) if present
