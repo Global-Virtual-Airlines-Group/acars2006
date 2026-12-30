@@ -18,7 +18,7 @@ import org.deltava.util.StringUtils;
 /**
  * An ACARS Flight Information message.
  * @author Luke
- * @version 12.5
+ * @version 13.1
  * @since 1.0
  */
 
@@ -31,7 +31,6 @@ public class InfoMessage extends AbstractMessage implements FlightData, FlightTi
 	private Instant _endTime;
 	
 	private String _eqType;
-	private String _livery;
 	private String _tailCode;
 	private int _engineCount;
 	
@@ -139,11 +138,6 @@ public class InfoMessage extends AbstractMessage implements FlightData, FlightTi
 	
 	public int getEngineCount() {
 		return _engineCount;
-	}
-	
-	@Deprecated
-	public String getLivery() {
-		return _livery;
 	}
 	
 	public String getTailCode() {
@@ -324,11 +318,6 @@ public class InfoMessage extends AbstractMessage implements FlightData, FlightTi
 	
 	public void setEngineCount(int cnt) {
 		_engineCount = cnt;
-	}
-	
-	@Deprecated
-	public void setLivery(String code) {
-		_livery = code;
 	}
 	
 	public void setTailCode(String code) {
