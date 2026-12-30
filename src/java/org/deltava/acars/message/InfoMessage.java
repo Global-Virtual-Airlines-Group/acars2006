@@ -49,6 +49,7 @@ public class InfoMessage extends AbstractMessage implements FlightData, FlightTi
 	private OperatingSystem _os = OperatingSystem.WINDOWS;
 	private boolean _isSim64Bit;
 	private boolean _isACARS64Bit;
+	private OperatingSystem _acarsOS = OperatingSystem.WINDOWS;
 	
 	private String _sid;
 	private String _star;
@@ -164,7 +165,11 @@ public class InfoMessage extends AbstractMessage implements FlightData, FlightTi
 		return _loadType;
 	}
 	
-	public OperatingSystem getPlatform() {
+	public OperatingSystem getClientPlatform() {
+		return _acarsOS;
+	}
+	
+	public OperatingSystem getSimPlatform() {
 		return _os;
 	}
 	
@@ -409,7 +414,11 @@ public class InfoMessage extends AbstractMessage implements FlightData, FlightTi
 		_loadType = lt;
 	}
 	
-	public void setPlatform(OperatingSystem os) {
+	public void setClientPlatform(OperatingSystem os) {
+		_acarsOS = os;
+	}
+	
+	public void setSimPlatform(OperatingSystem os) {
 		_os = os;
 	}
 	

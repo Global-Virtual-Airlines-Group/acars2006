@@ -1,4 +1,4 @@
-// Copyright 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023 Global Virtual Airlnes Group. All Rights Reserved.
+// Copyright 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2026 Global Virtual Airlnes Group. All Rights Reserved.
 package org.deltava.dao.acars;
 
 import java.sql.*;
@@ -11,7 +11,7 @@ import org.deltava.dao.*;
 /**
  * A Data Access Object to write Flight Information entries.
  * @author Luke
- * @version 11.1
+ * @version 13.1
  * @since 1.0
  */
 
@@ -19,11 +19,11 @@ public class SetInfo extends DAO {
 
 	private static final String ISQL = "INSERT INTO acars.FLIGHTS (PILOT_ID, AIRLINE, FLIGHT, CREATED, EQTYPE, CRUISE_ALT, AIRPORT_D, AIRPORT_A, AIRPORT_L, ROUTE, "
 		+ "REMARKS, FSVERSION, SCHED_VALID, DISPATCHER, MP, REMOTE_ADDR, REMOTE_HOST, CLIENT_BUILD, BETA_BUILD, SIM_MAJOR, SIM_MINOR, TX, APTYPE, "
-		+ "PLATFORM, IS64, ACARS64) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, INET6_ATON(?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+		+ "PLATFORM, IS64, ACARS_PLATFORM, ACARS64) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, INET6_ATON(?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 	
 	private static final String USQL = "UPDATE acars.FLIGHTS SET PILOT_ID=?, AIRLINE=?, FLIGHT=?, CREATED=?, EQTYPE=?, CRUISE_ALT=?, AIRPORT_D=?, AIRPORT_A=?, "
 		+ "AIRPORT_L=?, ROUTE=?, REMARKS=?, FSVERSION=?, SCHED_VALID=?, DISPATCHER=?, MP=?, REMOTE_ADDR=INET6_ATON(?), REMOTE_HOST=?, CLIENT_BUILD=?, "
-		+ "BETA_BUILD=?, SIM_MAJOR=?, SIM_MINOR=?, TX=?, APTYPE=?, PLATFORM=?, IS64=?, ACARS64=?, END_TIME=NULL WHERE (ID=?) LIMIT 1";
+		+ "BETA_BUILD=?, SIM_MAJOR=?, SIM_MINOR=?, TX=?, APTYPE=?, PLATFORM=?, IS64=?, ACARS_PLATFORM=?, ACARS64=?, END_TIME=NULL WHERE (ID=?) LIMIT 1";
 	
 	/**
 	 * Initialize the Data Access Object.
@@ -67,11 +67,12 @@ public class SetInfo extends DAO {
 				ps.setInt(21, msg.getSimMinor());
 				ps.setInt(22, msg.getTX());
 				ps.setInt(23, msg.getAutopilotType().ordinal());
-				ps.setInt(24, msg.getPlatform().ordinal());
+				ps.setInt(24, msg.getSimPlatform().ordinal());
 				ps.setBoolean(25, msg.getIsSim64Bit());
-				ps.setBoolean(26, msg.getIsACARS64Bit());
+				ps.setInt(26, msg.getClientPlatform().ordinal());
+				ps.setBoolean(27, msg.getIsACARS64Bit());
 				if (!isNew)
-					ps.setInt(27, msg.getFlightID());
+					ps.setInt(28, msg.getFlightID());
 			
 				executeUpdate(ps, 1);
 			}
