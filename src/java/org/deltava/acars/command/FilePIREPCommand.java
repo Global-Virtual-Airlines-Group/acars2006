@@ -72,13 +72,6 @@ public class FilePIREPCommand extends PositionCacheCommand {
 		UserData usrLoc = ac.getUserData();
 		AirlineInformation usrAirline = SystemData.getApp(usrLoc.getAirlineCode());
 		
-		// Check for Unknown simulator (caused by ACARS b196)
-		// TODO: Remove when we deprecate 196
-		if ((afr.getSimulator() == Simulator.UNKNOWN) && (ac.getClientBuild() == 196)) {
-			afr.addStatusUpdate(0, HistoryType.UPDATE, "Simulator not detected by ACARS Build 196, assuming MSFS 2020");
-			afr.setSimulator(Simulator.FS2020);
-		}
-
 		// Adjust the times
 		afr.setStartTime(afr.getStartTime().plusMillis(ac.getTimeOffset()));
 		afr.setTaxiTime(afr.getTaxiTime().plusMillis(ac.getTimeOffset()));
@@ -204,6 +197,13 @@ public class FilePIREPCommand extends PositionCacheCommand {
 			afr.setSimulator(info.getSimulator());
 			if (StringUtils.isEmpty(afr.getTailCode()))
 				afr.setTailCode(info.getTailCode());
+			
+			// Check for Unknown simulator (caused by ACARS b196)
+			// TODO: Remove when we deprecate 196
+			if ((afr.getSimulator() == Simulator.UNKNOWN) && (ac.getClientBuild() == 196)) {
+				afr.addStatusUpdate(0, HistoryType.UPDATE, "Simulator not detected by ACARS Build 196, assuming MSFS 2020");
+				afr.setSimulator(Simulator.FS2020);
+			}
 
 			// Convert the date into the user's local time zone
 			LocalDate pd = ZonedDateTime.ofInstant(afr.getDate(), p.getTZ().getZone()).toLocalDate();
