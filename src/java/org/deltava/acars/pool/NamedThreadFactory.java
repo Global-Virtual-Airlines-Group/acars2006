@@ -6,7 +6,7 @@ import java.util.concurrent.ThreadFactory;
 /**
  * A ThreadFactory that creates Threads named after the Runnable they execute.
  * @author Luke
- * @version 13.0
+ * @version 13.1
  * @since 13.0
  */
 
@@ -25,6 +25,6 @@ public class NamedThreadFactory implements ThreadFactory {
 	@Override
 	public Thread newThread(Runnable r) {
 		Thread.Builder b = _isVirtual ? Thread.ofVirtual() : Thread.ofPlatform(); 
-		return  b.name(r.toString()).unstarted(r);
+		return b.name(String.format("%s%s", r.toString(), _isVirtual ? "v" :"p")).unstarted(r);
 	}
 }
